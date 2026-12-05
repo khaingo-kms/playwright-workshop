@@ -25,7 +25,25 @@ export default defineConfig({
   },
 
   projects: [
-    { name: 'chromium', use: { ...devices['Desktop Chrome'] } },
-    { name: 'firefox', use: { ...devices['Desktop Firefox'] } },
+    // Auth setup project: runs once before tests, saves session to files in playwright/.auth/
+    // Only run setup for demo-session-4 tests (not for all tests in the repo).
+    {
+      name: 'setup',
+      testMatch: /demo-session-4\/auth\.setup\.ts/,
+    },
+
+    // Browser projects: depend on setup running first.
+    {
+      name: 'chromium',
+      use: { ...devices['Desktop Chrome'] },
+      dependencies: ['setup'],
+    },
+
+    // Uncomment for Firefox
+    // {
+    //   name: 'firefox',
+    //   use: { ...devices['Desktop Firefox'] },
+    //   dependencies: ['setup'],
+    // },
   ],
 });

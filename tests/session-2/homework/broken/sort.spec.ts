@@ -4,7 +4,7 @@ import { test, expect } from '@playwright/test';
 // Change test.describe.fixme to test.describe, then make every test pass reliably.
 // A test can have MORE THAN ONE problem. Fix them all, with one CAUSE comment per problem.
 
-test.describe.fixme('homework · sort', () => {
+test.describe('homework · sort', () => {
   test('filtering by Wrench and sorting Z to A lists the spanners first', async ({ page }) => {
     await page.goto('/');
     await page.getByRole('checkbox', { name: 'Wrench', exact: true }).check();
