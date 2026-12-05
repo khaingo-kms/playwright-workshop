@@ -36,7 +36,7 @@ test.describe("When there's no element to wait for", () => {
       await page.getByTestId('search-query').fill('chisel');
       await page.getByTestId('search-submit').click();
       // Short inner timeout so one slow attempt doesn't use up the whole toPass budget.
-      await expect(page.getByTestId('product-name')).toHaveCount(3, { timeout: 2_000 });
+      await expect(page.getByTestId('product-name')).toHaveCount(30, { timeout: 2_000 });
     }).toPass({ timeout: 15_000 });
 
     await expect(page.getByTestId('search-caption')).toHaveText('Searched for: chisel');

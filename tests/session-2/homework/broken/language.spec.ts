@@ -4,7 +4,7 @@ import { test, expect } from '@playwright/test';
 // Change test.describe.fixme to test.describe, then make every test pass reliably.
 // A test can have MORE THAN ONE problem. Fix them all, with one CAUSE comment per problem.
 
-test.describe.fixme('homework · language', () => {
+test.describe('homework · language', () => {
   test('switching to German translates the menu', async ({ page }) => {
     await page.goto('/');
     await page.getByRole('button', { name: 'Select language' }).click();
