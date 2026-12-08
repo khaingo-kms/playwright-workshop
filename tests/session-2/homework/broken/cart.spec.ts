@@ -4,7 +4,7 @@ import { test, expect } from '@playwright/test';
 // Change test.describe.fixme to test.describe, then make every test pass reliably.
 // A test can have MORE THAN ONE problem. Fix them all, with one CAUSE comment per problem.
 
-test.describe.fixme('homework · cart', () => {
+test.describe('homework · cart', () => {
   test('removing a product updates the cart total', async ({ page }) => {
     await page.goto('/');
     await page.getByTestId('product-name').filter({ hasText: 'Combination Pliers' }).click();

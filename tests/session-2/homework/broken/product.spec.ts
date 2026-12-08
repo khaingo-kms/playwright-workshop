@@ -6,7 +6,7 @@ import { test, expect, type Page } from '@playwright/test';
 
 let page: Page;
 
-test.describe.fixme('homework · product', () => {
+test.describe('homework · product', () => {
   test.beforeAll(async ({ browser }, testInfo) => {
     page = await browser.newPage({ baseURL: testInfo.project.use.baseURL });
   });
