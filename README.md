@@ -105,6 +105,37 @@ Fell behind? Ask the instructor — reference solutions are shared after the exe
 - Grading: automatic checks → a run against a fresh Toolshop → AI review against the session rubric with file:line evidence → **instructor approval**. Feedback arrives as a comment on your pull request within 24 hours of the deadline.
 - Don't change `playwright.config.ts` retries or timeouts to make tests pass — the grader compares it with the course template.
 
+## Agentic QA demo: SCRUM-101 (happy-path checkout)
+
+A short end-to-end run of the agentic QA workflow (planner → generator → healer agents with the Playwright MCP servers), sized for a 5–10 minute live demo. It uses the `shared/` + `products/toolshop/` framework, which runs with its own config: `playwright.toolshop.config.ts`.
+
+| | |
+|---|---|
+| User story | [SCRUM-101-toolshop-checkout-demo.md](.github/agents/user-stories/SCRUM-101-toolshop-checkout-demo.md): 3 ACs, guest only, happy path only |
+| Prompt file | [QAEnd2EndDemoPromptFile-SCRUM-101.md](.github/agents/user-stories/QAEnd2EndDemoPromptFile-SCRUM-101.md) |
+| Test plan | [specs/toolshop-checkout-demo-test-plan.md](specs/toolshop-checkout-demo-test-plan.md) |
+| Run report | [reports/SCRUM-101-demo-run.md](reports/SCRUM-101-demo-run.md) |
+
+| AC | TC | Spec |
+|---|---|---|
+| AC1 Add to cart | TC-1.1 | `products/toolshop/specs/regression/cart/add-to-cart-demo.spec.ts` |
+| AC2 Guest checkout and billing address | TC-2.1 | `products/toolshop/specs/integration/orders/guest-checkout-demo.spec.ts` |
+| AC3 Cash on Delivery and order confirmation | TC-3.1 | same file; the only test that places an order |
+
+Run the demo tests (Chromium):
+
+```bash
+npx playwright test -c playwright.toolshop.config.ts --project=toolshop-regression --project=toolshop-integration --grep @SCRUM-101
+```
+
+Latest run (2026-12-19, Toolshop at 45.77.169.70):
+
+- **3 of 3 passed** in 8 s, with no healing needed and no defects found. The AC1 spec also passed with `--repeat-each=2`, and the 22 framework unit checks (`npm run test:unit`) pass.
+- The whole workflow, from reading the story to the commit, took **about 3–4 minutes**.
+- Each run places **one order** (TC-3.1). Keep it that way on the shared site.
+
+Before a demo, reconnect the playwright-test MCP server (`/mcp`) so the planner picks up the `toolshop-seed` project. In the MCP browser, use `locator('[data-test=…]')`, because its `getByTestId` reads `data-testid`.
+
 ## Rules of thumb
 
 - Prefer `getByRole` → `getByLabel` → `getByPlaceholder`/`getByText` → `getByTestId`; CSS/XPath only as a last resort.
