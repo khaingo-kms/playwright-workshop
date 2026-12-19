@@ -43,6 +43,43 @@ The site is **shared by the whole cohort** and its data is reset before every se
    ```
    To pass: at least **12 of 15** exercises, and **all** async/await exercises (11–15).
 
+## Agentic QA setup: Playwright MCP server and Playwright Test Agents
+
+The agentic QA workflow (planner, generator and healer agents) needs two MCP servers: **playwright** (a browser the agent drives) and **playwright-test** (runs the seed test and the specs). Do these steps once per clone, from the repo root.
+
+1. **Add the Playwright MCP server** to your client, using the standard configuration:
+   ```json
+   {
+     "mcpServers": {
+       "playwright": {
+         "command": "npx",
+         "args": ["@playwright/mcp@latest"]
+       }
+     }
+   }
+   ```
+   - Claude Code: put it in `.mcp.json` in the repo root, or run `claude mcp add playwright npx @playwright/mcp@latest`.
+   - VS Code (Copilot): put it in `.vscode/mcp.json`, under `"servers"` instead of `"mcpServers"`.
+   - Never commit `.mcp.json`: it can hold tokens (for example a GitHub MCP server).
+
+2. **Add the Playwright Test Agents**, with the seed project of the framework:
+   ```bash
+   npx playwright init-agents --loop=claude -c playwright.toolshop.config.ts --project=toolshop-seed
+   npx playwright init-agents --loop=vscode -c playwright.toolshop.config.ts --project=toolshop-seed
+   ```
+   - `--loop=claude` writes `.claude/agents/playwright-test-{planner,generator,healer}.md` and adds the playwright-test server to `.mcp.json`.
+   - `--loop=vscode` writes `.github/agents/playwright-test-*.agent.md` and `.vscode/mcp.json`.
+   - `-c playwright.toolshop.config.ts` lets the command find the `toolshop-seed` project; the course `playwright.config.ts` does not have it.
+
+3. **Keep the Toolshop customisations.** `init-agents` overwrites the agent files with the generic versions. The agents in `.github/agents/` are customised for the framework: they read `.github/skills/toolshop-playwright-framework/SKILL.md` and `specs/FRAMEWORK-GUIDE.md`, use the seed `products/toolshop/seed.spec.ts`, and follow the framework's heal rules. If the agents already exist, run `init-agents` in a scratch copy and compare first, or copy the customised body back afterwards. In Claude Code the generator also needs the `Edit`, `MultiEdit` and `Write` tools.
+
+4. **Restart the MCP servers.** The playwright-test server reads the Playwright config only when it starts, so restart it after `init-agents` and after any change to the projects.
+   - Claude Code: `/mcp`, then reconnect **playwright** and **playwright-test** (approve the project servers when asked); `/agents` lists the three agents.
+   - VS Code: Command Palette → **MCP: List Servers** → start **playwright**, restart **playwright-test**.
+   - If the planner still says "Project toolshop-seed not found", an old playwright-test process is still running: reload the window or restart the session.
+
+5. **Check the setup.** Ask the planner to call `planner_setup_page` with project `toolshop-seed` and seed `products/toolshop/seed.spec.ts`. It must answer "Paused at end of test. ready for interaction". Then run a workflow: [QAEnd2EndDemoPromptFile-SCRUM-101.md](.github/agents/user-stories/QAEnd2EndDemoPromptFile-SCRUM-101.md) (happy-path demo, 5–10 minutes) or [QAEnd2EndPromptFile.md](.github/agents/user-stories/QAEnd2EndPromptFile.md) (full SCRUM-102 run).
+
 ## Project layout
 
 ```
