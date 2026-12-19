@@ -1,6 +1,6 @@
-# Playwright Workshop for QA
+# Playwright Workshop for QA – Session 6: Agentic AI QA Workflow
 
-Course repository for the KMS QC Guild **Playwright Workshop for QA** — 6 sessions that take you from manual testing to writing, running and maintaining Playwright UI and API tests.
+Session 6 of the KMS QC Guild **Playwright Workshop for QA**. It takes a user story to committed, passing Playwright tests with three AI agents (planner → generator → healer) driven by the Playwright MCP servers, on a structured test framework for the Toolshop practice app.
 
 | | |
 |---|---|
@@ -9,45 +9,51 @@ Course repository for the KMS QC Guild **Playwright Workshop for QA** — 6 sess
 | Node.js | current LTS, **22 or newer** |
 | Practice app | Toolshop — <http://45.77.169.70:4200> |
 | API docs (Swagger) | <http://45.77.169.70:8091/api/documentation> |
+| Branch | `qa/s6` |
 
 ## Practice app: Toolshop
 
-Our own deployment of Testsmith's open-source [practice-software-testing](https://github.com/testsmith-io/practice-software-testing), a web shop built for practising test automation. It has a web UI and a documented REST API, and its elements carry stable `data-test` attributes (this repo's config sets `testIdAttribute: 'data-test'`).
+Our own deployment of Testsmith's open-source [practice-software-testing](https://github.com/testsmith-io/practice-software-testing), a web shop built for practising test automation. It has a web UI and a documented REST API, and its elements carry stable `data-test` attributes (the framework sets `testIdAttribute: 'data-test'`).
 
 Demo accounts (from the upstream README):
 
 | Role | Email | Password |
 |---|---|---|
-| Admin | admin@practicesoftwaretesting.com | welcome01 |
 | Customer | customer@practicesoftwaretesting.com | welcome01 |
 | Customer | customer2@practicesoftwaretesting.com | welcome01 |
-| Customer | customer3@practicesoftwaretesting.com | pass123 |
 
-The site is **shared by the whole cohort** and its data is reset before every session. Please don't change these accounts' passwords, and don't run load or security tests against it. Tests should create their own data rather than rely on what someone else left behind.
+The site is **shared by the whole cohort** and its data is reset before every session. Don't change these accounts' passwords, and don't run load or security tests against it. Tests create their own data (a unique guest email per run), and order-placing tests are kept to a minimum: orders cannot be deleted.
 
-## Pre-work (before Session 1)
+## Getting started
 
-1. Install **Node.js** (current LTS), **Git**, **VS Code** and the VS Code extension **Playwright Test for VSCode**.
-2. Get your own copy of this repo (your instructor will tell you whether to fork it or use it as a template), clone it, and install:
-   ```bash
-   npm ci
-   npx playwright install --with-deps chromium firefox
-   ```
-3. Run the smoke test — it must be green:
-   ```bash
-   npx playwright test smoke
-   ```
-4. Do the TypeScript exercises in `prework/exercises.ts`, then check them:
-   ```bash
-   npm run prework
-   ```
-   To pass: at least **12 of 15** exercises, and **all** async/await exercises (11–15).
+```bash
+npm ci
+npx playwright install --with-deps chromium firefox
+cp .env.example .env        # then fill in BASE_URL and the TEST_TOOLSHOP_* keys
+npm run preflight           # type check, framework unit checks, foundation smoke: no app needed
+```
+
+`.env` is gitignored. `BASE_URL` is `http://45.77.169.70:4200`; the framework refuses the shared `qa.kms-velox.com` and `staging.kms-velox.com` hosts.
+
+The framework runs with its own config, **`playwright.toolshop.config.ts`**. The course `playwright.config.ts` is the grader's template: don't change it, and add `-c playwright.toolshop.config.ts` to every plain `npx playwright` command (the `npm run test:*` scripts already do).
 
 ## Agentic QA setup: Playwright MCP server and Playwright Test Agents
 
-The agentic QA workflow (planner, generator and healer agents) needs two MCP servers: **playwright** (a browser the agent drives) and **playwright-test** (runs the seed test and the specs). Do these steps once per clone, from the repo root.
+The agentic QA workflow (planner, generator and healer agents) needs two MCP servers: **playwright** (a browser the agent drives) and **playwright-test** (runs the seed test and the specs). For a fresh setup, run these commands once per clone, from the repo root, after [Getting started](#getting-started). Use Claude Code, VS Code (Copilot), or both.
 
-1. **Add the Playwright MCP server** to your client, using the standard configuration:
+1. **Add the Playwright MCP server**, using the standard configuration (`npx @playwright/mcp@latest`).
+
+   Claude Code: the `project` scope writes it to `.mcp.json` in the repo root.
+   ```bash
+   claude mcp add --scope project playwright -- npx @playwright/mcp@latest
+   ```
+
+   VS Code (Copilot): adds it to your VS Code user profile. If `code` is not found, run **Shell Command: Install 'code' command in PATH** from the Command Palette first.
+   ```bash
+   code --add-mcp '{"name":"playwright","command":"npx","args":["@playwright/mcp@latest"]}'
+   ```
+
+   The standard configuration, if you prefer to edit the file yourself (in `.vscode/mcp.json` the key is `"servers"` instead of `"mcpServers"`):
    ```json
    {
      "mcpServers": {
@@ -58,98 +64,56 @@ The agentic QA workflow (planner, generator and healer agents) needs two MCP ser
      }
    }
    ```
-   - Claude Code: put it in `.mcp.json` in the repo root, or run `claude mcp add playwright npx @playwright/mcp@latest`.
-   - VS Code (Copilot): put it in `.vscode/mcp.json`, under `"servers"` instead of `"mcpServers"`.
-   - Never commit `.mcp.json`: it can hold tokens (for example a GitHub MCP server).
 
-2. **Add the Playwright Test Agents**, with the seed project of the framework:
+2. **Add the Playwright Test Agents** and the playwright-test MCP server, with the framework's seed project. `-c playwright.toolshop.config.ts` lets the command find the `toolshop-seed` project; the course `playwright.config.ts` does not have it.
+
+   Claude Code: writes `.claude/agents/playwright-test-{planner,generator,healer}.md` and adds playwright-test to `.mcp.json`.
    ```bash
    npx playwright init-agents --loop=claude -c playwright.toolshop.config.ts --project=toolshop-seed
-   npx playwright init-agents --loop=vscode -c playwright.toolshop.config.ts --project=toolshop-seed
    ```
-   - `--loop=claude` writes `.claude/agents/playwright-test-{planner,generator,healer}.md` and adds the playwright-test server to `.mcp.json`.
-   - `--loop=vscode` writes `.github/agents/playwright-test-*.agent.md` and `.vscode/mcp.json`.
-   - `-c playwright.toolshop.config.ts` lets the command find the `toolshop-seed` project; the course `playwright.config.ts` does not have it.
 
-3. **Keep the Toolshop customisations.** `init-agents` overwrites the agent files with the generic versions. The agents in `.github/agents/` are customised for the framework: they read `.github/skills/toolshop-playwright-framework/SKILL.md` and `specs/FRAMEWORK-GUIDE.md`, use the seed `products/toolshop/seed.spec.ts`, and follow the framework's heal rules. If the agents already exist, run `init-agents` in a scratch copy and compare first, or copy the customised body back afterwards. In Claude Code the generator also needs the `Edit`, `MultiEdit` and `Write` tools.
+   VS Code (Copilot): writes `.vscode/mcp.json` with playwright-test. It also overwrites the agents in `.github/agents/`, which this repo has customised for Toolshop, so restore them right after.
+   ```bash
+   npx playwright init-agents --loop=vscode -c playwright.toolshop.config.ts --project=toolshop-seed
+   git checkout -- .github/agents
+   ```
 
-4. **Restart the MCP servers.** The playwright-test server reads the Playwright config only when it starts, so restart it after `init-agents` and after any change to the projects.
-   - Claude Code: `/mcp`, then reconnect **playwright** and **playwright-test** (approve the project servers when asked); `/agents` lists the three agents.
+3. **Apply the Toolshop customisations to the Claude Code agents.** `init-agents` writes generic agents. The ones in `.github/agents/` read the skill `.github/skills/toolshop-playwright-framework/SKILL.md` and `specs/FRAMEWORK-GUIDE.md`, use the seed `products/toolshop/seed.spec.ts`, and follow the framework's heal rules. This keeps the Claude Code header of each agent, takes the body from `.github/agents/`, and gives the generator the `Edit`, `MultiEdit` and `Write` tools (bash: macOS, Linux or Git Bash; safe to run twice):
+   ```bash
+   for a in planner generator healer; do
+     f=.claude/agents/playwright-test-$a.md
+     { awk 'f<2{print} /^---$/{f++}' "$f"; awk 'f>=2{print} /^---$/{f++}' .github/agents/playwright-test-$a.agent.md; } > "$f.tmp" && mv "$f.tmp" "$f"
+   done
+   perl -pi -e 's/^tools: Glob, Grep, Read, LS, (?!Edit)/tools: Glob, Grep, Read, LS, Edit, MultiEdit, Write, /' .claude/agents/playwright-test-generator.md
+   ```
+
+4. **Start or restart the MCP servers.** The playwright-test server reads the Playwright config only when it starts, so restart it after `init-agents` and after any change to the projects.
+   ```bash
+   claude mcp list        # playwright and playwright-test should show "Connected"
+   ```
+   - Claude Code: start a new session (or `/mcp` → reconnect **playwright** and **playwright-test**), approve the project servers when asked, and check that `/agents` lists the three agents.
    - VS Code: Command Palette → **MCP: List Servers** → start **playwright**, restart **playwright-test**.
-   - If the planner still says "Project toolshop-seed not found", an old playwright-test process is still running: reload the window or restart the session.
+   - If the planner says "Project toolshop-seed not found", an old playwright-test process is still running: reload the window or restart the session.
 
-5. **Check the setup.** Ask the planner to call `planner_setup_page` with project `toolshop-seed` and seed `products/toolshop/seed.spec.ts`. It must answer "Paused at end of test. ready for interaction". Then run a workflow: [QAEnd2EndDemoPromptFile-SCRUM-101.md](.github/agents/user-stories/QAEnd2EndDemoPromptFile-SCRUM-101.md) (happy-path demo, 5–10 minutes) or [QAEnd2EndPromptFile.md](.github/agents/user-stories/QAEnd2EndPromptFile.md) (full SCRUM-102 run).
+5. **Check the setup.** Ask the planner to call `planner_setup_page` with project `toolshop-seed` and seed `products/toolshop/seed.spec.ts`. It must answer "Paused at end of test. ready for interaction".
 
-## Project layout
+Never commit `.mcp.json`: it can hold tokens (for example a GitHub MCP server).
 
-```
-playwright-workshop/
-  tests/
-    smoke.spec.ts          pre-work smoke test
-    session-1/             in-class exercises (ex1–ex4) and homework for Session 1
-    session-2/             broken suite (ex1–ex2), ex3, and homework for Session 2
-  homework/session-N/      homework brief for each session: test cases + scoring
-  prework/                 TypeScript exercises + auto-grader
-  docs/review-checklist.md what reviewers look for (grows each session)
-  scripts/selfcheck.mjs    run the grader's automatic checks yourself
-  playwright.config.ts     browsers, baseURL, reporters — the course template
-  .github/workflows/       CI: runs on every pull request
-```
+## The workflows
 
-## Everyday commands
+Each workflow is a prompt file that drives the agents step by step, from the user story to a commit on `qa/s6`.
 
-| Command | What it does |
-|---|---|
-| `npx playwright test` | Run all tests (Chromium and Firefox), headless |
-| `npx playwright test session-1` | Run one folder or file |
-| `npx playwright test -g "log in"` | Run tests whose name matches |
-| `npx playwright test --headed` | Watch the browser |
-| `npx playwright test --project=chromium` | One browser only |
-| `npm run test:ui` | UI mode — step through tests, pick locators |
-| `npm run report` | Open the last HTML report |
-| `npx playwright codegen http://45.77.169.70:4200` | Record clicks to discover locators |
-| `npm run selfcheck` | The grader's automatic checks, before you submit |
+| Prompt file | User story | Scope | Time |
+|---|---|---|---|
+| [QAEnd2EndDemoPromptFile-SCRUM-101.md](.github/agents/user-stories/QAEnd2EndDemoPromptFile-SCRUM-101.md) | [SCRUM-101](.github/agents/user-stories/SCRUM-101-toolshop-checkout-demo.md) – checkout demo | 3 ACs, happy path only, guest only, Chromium, 1 order | 5–10 min |
+| [QAEnd2EndPromptFile.md](.github/agents/user-stories/QAEnd2EndPromptFile.md) | [SCRUM-102](.github/agents/user-stories/SCRUM-102-toolshop-checkout.md) – full checkout | all ACs: positive, negative and edge cases, Chromium and Firefox | longer |
 
-To point tests at another Toolshop instance, copy `.env.example` to `.env` and change `BASE_URL`.
+The steps: read the story → plan with the **planner** (explores the app from the seed and saves `specs/<feature>-test-plan.md`) → generate with the **generator** (writes specs into the framework) → run and heal with the **healer** → write the report in `reports/` → commit and push to `qa/s6`.
 
-## In-class exercises
-
-Each hands-on exercise is a file in `tests/session-<N>/`. The test starts as `test.fixme` with TODO comments:
-change it to `test`, fill in the steps, and run it.
-
-| Session 1 exercise | File |
-|---|---|
-| 1 — Login | `tests/session-1/ex1-login.spec.ts` |
-| 2 — Search | `tests/session-1/ex2-search.spec.ts` |
-| 3 — Filter by category | `tests/session-1/ex3-filter.spec.ts` |
-| 4 — Locator review (rewrite brittle locators) | `tests/session-1/ex4-locator-review.spec.ts` |
-
-| Session 2 exercise | File |
-|---|---|
-| 1 — Read the failures (diagnose, don't fix) | `tests/session-2/broken/` |
-| 2 — Fix the timing flakes | the three timing tests in `tests/session-2/broken/` (account, cart, search) — run them with `-g "log in\|confirmation\|only pliers"` |
-| 3 — Strengthen weak assertions | `tests/session-2/ex3-weak-assertions.spec.ts` |
-| 4 — Find the failure in the evidence | any failing ex3 test, run with `--trace on` |
-
-The Session 2 broken suite starts as `test.describe.fixme` so it doesn't break CI: change it to `test.describe` to run it.
-
-Fell behind? Ask the instructor — reference solutions are shared after the exercise, not before.
-
-## Homework and grading
-
-- Homework for session *N* is in `homework/session-N/`. Submit it as a **pull request from branch `hw/sN`** in your copy of this repo, **48 hours before the next session**.
-- Run `npm run selfcheck` first: it compiles, lints (missing `await`, hard waits, `test.only`…), scans and runs your tests in random order.
-- Grading: automatic checks → a run against a fresh Toolshop → AI review against the session rubric with file:line evidence → **instructor approval**. Feedback arrives as a comment on your pull request within 24 hours of the deadline.
-- Don't change `playwright.config.ts` retries or timeouts to make tests pass — the grader compares it with the course template.
-
-## Agentic QA demo: SCRUM-101 (happy-path checkout)
-
-A short end-to-end run of the agentic QA workflow (planner → generator → healer agents with the Playwright MCP servers), sized for a 5–10 minute live demo. It uses the `shared/` + `products/toolshop/` framework, which runs with its own config: `playwright.toolshop.config.ts`.
+### SCRUM-101 demo (happy-path checkout)
 
 | | |
 |---|---|
-| User story | [SCRUM-101-toolshop-checkout-demo.md](.github/agents/user-stories/SCRUM-101-toolshop-checkout-demo.md): 3 ACs, guest only, happy path only |
-| Prompt file | [QAEnd2EndDemoPromptFile-SCRUM-101.md](.github/agents/user-stories/QAEnd2EndDemoPromptFile-SCRUM-101.md) |
 | Test plan | [specs/toolshop-checkout-demo-test-plan.md](specs/toolshop-checkout-demo-test-plan.md) |
 | Run report | [reports/SCRUM-101-demo-run.md](reports/SCRUM-101-demo-run.md) |
 
@@ -159,23 +123,69 @@ A short end-to-end run of the agentic QA workflow (planner → generator → hea
 | AC2 Guest checkout and billing address | TC-2.1 | `products/toolshop/specs/integration/orders/guest-checkout-demo.spec.ts` |
 | AC3 Cash on Delivery and order confirmation | TC-3.1 | same file; the only test that places an order |
 
-Run the demo tests (Chromium):
-
 ```bash
 npx playwright test -c playwright.toolshop.config.ts --project=toolshop-regression --project=toolshop-integration --grep @SCRUM-101
 ```
 
-Latest run (2026-12-19, Toolshop at 45.77.169.70):
+Latest run (2026-12-19): **3 of 3 passed** in 6.5 s with no healing needed; the AC1 spec also passed with `--repeat-each=2`. The whole workflow took **about 3 minutes** and placed **one order** (TC-3.1).
 
-- **3 of 3 passed** in 8 s, with no healing needed and no defects found. The AC1 spec also passed with `--repeat-each=2`, and the 22 framework unit checks (`npm run test:unit`) pass.
-- The whole workflow, from reading the story to the commit, took **about 3–4 minutes**.
-- Each run places **one order** (TC-3.1). Keep it that way on the shared site.
+### SCRUM-102 full checkout
 
-Before a demo, reconnect the playwright-test MCP server (`/mcp`) so the planner picks up the `toolshop-seed` project. In the MCP browser, use `locator('[data-test=…]')`, because its `getByTestId` reads `data-testid`.
+| | |
+|---|---|
+| Test plan | [specs/toolshop-checkout-test-plan.md](specs/toolshop-checkout-test-plan.md) |
+| Test report | [reports/SCRUM-102-checkout-test-report.md](reports/SCRUM-102-checkout-test-report.md): results, healing log, defects (DEF-…), environment issues (ENV-…) |
+| Specs | `products/toolshop/specs/regression/{cart,auth,guest,billing,payment}/` and `products/toolshop/specs/integration/orders/` |
 
-## Rules of thumb
+Known application defects are kept as `test.fail()` with an `issue` annotation, so they turn red the day the app is fixed. See the report for the details.
 
-- Prefer `getByRole` → `getByLabel` → `getByPlaceholder`/`getByText` → `getByTestId`; CSS/XPath only as a last resort.
-- Every action and assertion needs `await`.
-- No `page.waitForTimeout()` — wait for a condition instead.
+## Project layout
+
+```
+playwright-workshop/
+  .github/
+    agents/                       planner, generator and healer agents (customised for Toolshop)
+    agents/user-stories/          user stories (SCRUM-101, SCRUM-102) and the workflow prompt files
+    skills/toolshop-playwright-framework/   the framework skill the agents read first
+  shared/                         framework code any product may use: config, fixtures, page loader, logger
+  products/toolshop/
+    pages/, components/           page objects (ui.toolshop.<page>) and the navbar/toasts
+    flows/checkout.flow.ts        the checkout journey
+    fixtures/toolshop.fixture.ts  the one import of every spec: ui, checkout, catalogue, guest, customer
+    models/, helpers/, services/  data types and factories, pure functions, the product API client
+    specs/regression/<domain>/    feature tests
+    specs/integration/orders/     end-to-end tests that place an order
+    seed.spec.ts                  seed test for the agents (project toolshop-seed)
+  scripts/unit/                   framework checks: layout rules and tag lint
+  specs/                          FRAMEWORK-GUIDE.md, DEFINITION_OF_DONE.md, test plans
+  reports/                        run reports
+  playwright.toolshop.config.ts   the framework's config
+  playwright.config.ts            the course template — don't change it
+```
+
+How the framework fits together, and how to add a page, flow, fixture or test: [specs/FRAMEWORK-GUIDE.md](specs/FRAMEWORK-GUIDE.md). The checks a change must pass: [specs/DEFINITION_OF_DONE.md](specs/DEFINITION_OF_DONE.md).
+
+## Everyday commands
+
+| Command | What it does |
+|---|---|
+| `npm run preflight` | Type check, framework unit checks and foundation smoke (no app needed) |
+| `npm run test:unit` | Framework layout rules and tag lint |
+| `npm run lint:tags` | Tag lint only |
+| `npm run test:toolshop` | All Toolshop tests on Chromium |
+| `npm run test:toolshop:firefox` | All Toolshop tests on Firefox |
+| `npm run test:toolshop:smoke` | Smoke tests only |
+| `npx playwright test -c playwright.toolshop.config.ts --grep @SCRUM-101` | One ticket (add `--project=toolshop-regression --project=toolshop-integration` for Chromium only) |
+| `npx playwright test -c playwright.toolshop.config.ts -g "TC-2.1:"` | One test by id |
+| add `--headed`, `--debug` or `--repeat-each=2` | Watch, step through, or check stability (keep repeats low on order-placing specs) |
+| `npm run report` | Open the last HTML report |
+
+## Rules
+
+- Work on `qa/s6`. Never commit to `main`, never force-push, and never commit `.env`, `.mcp.json`, `node_modules/`, `test-results/` or `playwright-report/`.
+- Don't change `playwright.config.ts`, and don't raise retries or timeouts to make tests pass — the grader compares it with the course template.
+- Never weaken an assertion that matches the user story, and never add `page.waitForTimeout()`. An application bug is a `test.fail()` with an issue, not a workaround.
+- Specs use page objects and `CheckoutFlow`: no raw locators and no `page.goto()` in a spec.
+- Prefer `getByRole` → `getByLabel` → `getByPlaceholder`/`getByText` → `getByTestId`; CSS only as a last resort, with a comment.
+- In the Playwright MCP browser, `getByTestId` reads `data-testid`; for Toolshop use `locator('[data-test=…]')` there.
 - [playwright.dev](https://playwright.dev) is the reference. Many online tutorials show outdated APIs.
