@@ -9,7 +9,14 @@
     "prework": "playwright test --config prework/playwright.config.ts",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "selfcheck": "node scripts/selfcheck.mjs"
+    "selfcheck": "node scripts/selfcheck.mjs",
+    "test:toolshop": "playwright test -c playwright.toolshop.config.ts --project=toolshop-regression --project=toolshop-integration --grep-invert @quarantine",
+    "test:toolshop:firefox": "playwright test -c playwright.toolshop.config.ts --project=toolshop-regression-firefox --project=toolshop-integration-firefox --grep-invert @quarantine",
+    "test:toolshop:smoke": "playwright test -c playwright.toolshop.config.ts --project=toolshop-regression --grep @smoke",
+    "test:foundation": "playwright test -c playwright.toolshop.config.ts --project=foundation",
+    "test:unit": "playwright test -c playwright.toolshop.config.ts --project=unit",
+    "lint:tags": "playwright test -c playwright.toolshop.config.ts --project=unit --grep \"tag lint\"",
+    "preflight": "npm run typecheck && npm run test:unit && npm run test:foundation"
   },
   "license": "UNLICENSED",
   "devDependencies": {

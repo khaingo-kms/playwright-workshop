@@ -14,11 +14,11 @@ Traceability: AC1 → 1.x; AC2 → 2.x; AC3 → 3.x; AC3a → 4.x; AC4 → 5.x; 
 
 ### 1. AC1 – Add Product to Cart
 
-**Seed:** `tests/seed.spec.ts`
+**Seed:** `products/toolshop/seed.spec.ts`
 
 #### 1.1. 1.1 Product detail page shows name, price, description, quantity selector and Add to cart
 
-**File:** `tests/toolshop-checkout/add-to-cart.spec.ts`
+**File:** `products/toolshop/specs/regression/cart/add-to-cart.spec.ts`
 
 **Steps:**
   1. Open the Pliers product page (/product/01M7PV27770SJQYB0E0EHXQRAQ)
@@ -29,7 +29,7 @@ Traceability: AC1 → 1.x; AC2 → 2.x; AC3 → 3.x; AC3a → 4.x; AC4 → 5.x; 
 
 #### 1.2. 1.2 Adding an in-stock product shows a toast and updates the cart badge
 
-**File:** `tests/toolshop-checkout/add-to-cart.spec.ts`
+**File:** `products/toolshop/specs/regression/cart/add-to-cart.spec.ts`
 
 **Steps:**
   1. Open the Pliers product page and set Quantity to 2
@@ -40,7 +40,7 @@ Traceability: AC1 → 1.x; AC2 → 2.x; AC3 → 3.x; AC3a → 4.x; AC4 → 5.x; 
 
 #### 1.3. 1.3 Quantity boundaries: 99 is accepted and 100 is limited to 99
 
-**File:** `tests/toolshop-checkout/add-to-cart.spec.ts`
+**File:** `products/toolshop/specs/regression/cart/add-to-cart.spec.ts`
 
 **Steps:**
   1. Open the Pliers product page, enter 100 in Quantity and leave the field
@@ -51,7 +51,7 @@ Traceability: AC1 → 1.x; AC2 → 2.x; AC3 → 3.x; AC3a → 4.x; AC4 → 5.x; 
 
 #### 1.4. 1.4 Cart badge shows the total quantity of several products
 
-**File:** `tests/toolshop-checkout/add-to-cart.spec.ts`
+**File:** `products/toolshop/specs/regression/cart/add-to-cart.spec.ts`
 
 **Steps:**
   1. Add Pliers with quantity 2
@@ -62,7 +62,7 @@ Traceability: AC1 → 1.x; AC2 → 2.x; AC3 → 3.x; AC3a → 4.x; AC4 → 5.x; 
 
 #### 1.5. 1.5 Out-of-stock product cannot be added to the cart
 
-**File:** `tests/toolshop-checkout/add-to-cart.spec.ts`
+**File:** `products/toolshop/specs/regression/cart/add-to-cart.spec.ts`
 
 **Steps:**
   1. Open the Long Nose Pliers product page (/product/01M7PV277C2RHJRD9RPQVBGF9Q)
@@ -72,11 +72,11 @@ Traceability: AC1 → 1.x; AC2 → 2.x; AC3 → 3.x; AC3a → 4.x; AC4 → 5.x; 
 
 ### 2. AC2 – Cart Review & Update (Step 1)
 
-**Seed:** `tests/seed.spec.ts`
+**Seed:** `products/toolshop/seed.spec.ts`
 
 #### 2.1. 2.1 Cart shows item, quantity, price and line totals with the correct cart total
 
-**File:** `tests/toolshop-checkout/cart.spec.ts`
+**File:** `products/toolshop/specs/regression/cart/cart.spec.ts`
 
 **Steps:**
   1. Add Pliers (quantity 2) and Bolt Cutters (quantity 1) to the cart
@@ -90,7 +90,7 @@ Traceability: AC1 → 1.x; AC2 → 2.x; AC3 → 3.x; AC3a → 4.x; AC4 → 5.x; 
 
 #### 2.2. 2.2 Changing a quantity updates line total, cart total and badge
 
-**File:** `tests/toolshop-checkout/cart.spec.ts`
+**File:** `products/toolshop/specs/regression/cart/cart.spec.ts`
 
 **Steps:**
   1. Add Pliers (quantity 1) and open the cart
@@ -103,7 +103,7 @@ Traceability: AC1 → 1.x; AC2 → 2.x; AC3 → 3.x; AC3a → 4.x; AC4 → 5.x; 
 
 #### 2.3. 2.3 Deleting an item removes it and updates totals and badge
 
-**File:** `tests/toolshop-checkout/cart.spec.ts`
+**File:** `products/toolshop/specs/regression/cart/cart.spec.ts`
 
 **Steps:**
   1. Add Pliers (quantity 1) and Bolt Cutters (quantity 1) and open the cart
@@ -116,7 +116,7 @@ Traceability: AC1 → 1.x; AC2 → 2.x; AC3 → 3.x; AC3a → 4.x; AC4 → 5.x; 
 
 #### 2.4. 2.4 Cart quantity below 1 is corrected to 1
 
-**File:** `tests/toolshop-checkout/cart.spec.ts`
+**File:** `products/toolshop/specs/regression/cart/cart.spec.ts`
 
 **Steps:**
   1. Add Pliers (quantity 2), open the cart, enter 0 as quantity and leave the field
@@ -125,7 +125,7 @@ Traceability: AC1 → 1.x; AC2 → 2.x; AC3 → 3.x; AC3a → 4.x; AC4 → 5.x; 
 
 #### 2.5. 2.5 Continue Shopping returns to the shop
 
-**File:** `tests/toolshop-checkout/cart.spec.ts`
+**File:** `products/toolshop/specs/regression/cart/cart.spec.ts`
 
 **Steps:**
   1. Add Pliers to the cart, open the cart and click "Continue Shopping"
@@ -134,7 +134,7 @@ Traceability: AC1 → 1.x; AC2 → 2.x; AC3 → 3.x; AC3a → 4.x; AC4 → 5.x; 
 
 #### 2.6. 2.6 An empty cart cannot proceed to checkout
 
-**File:** `tests/toolshop-checkout/cart.spec.ts`
+**File:** `products/toolshop/specs/regression/cart/cart.spec.ts`
 
 **Steps:**
   1. With an empty cart, open /checkout
@@ -144,11 +144,11 @@ Traceability: AC1 → 1.x; AC2 → 2.x; AC3 → 3.x; AC3a → 4.x; AC4 → 5.x; 
 
 ### 3. AC3 – Sign In (Step 2)
 
-**Seed:** `tests/seed.spec.ts`
+**Seed:** `products/toolshop/seed.spec.ts`
 
 #### 3.1. 3.1 Step 2 shows the Sign in and Continue as Guest tabs
 
-**File:** `tests/toolshop-checkout/sign-in.spec.ts`
+**File:** `products/toolshop/specs/regression/auth/sign-in.spec.ts`
 
 **Steps:**
   1. Add Pliers to the cart, open the cart and click "Proceed to checkout"
@@ -158,7 +158,7 @@ Traceability: AC1 → 1.x; AC2 → 2.x; AC3 → 3.x; AC3a → 4.x; AC4 → 5.x; 
 
 #### 3.2. 3.2 Valid credentials show the already-logged-in message
 
-**File:** `tests/toolshop-checkout/sign-in.spec.ts`
+**File:** `products/toolshop/specs/regression/auth/sign-in.spec.ts`
 
 **Steps:**
   1. On step 2 enter customer@practicesoftwaretesting.com / welcome01 and click "Login"
@@ -169,7 +169,7 @@ Traceability: AC1 → 1.x; AC2 → 2.x; AC3 → 3.x; AC3a → 4.x; AC4 → 5.x; 
 
 #### 3.3. 3.3 Invalid credentials show an error and stay on step 2
 
-**File:** `tests/toolshop-checkout/sign-in.spec.ts`
+**File:** `products/toolshop/specs/regression/auth/sign-in.spec.ts`
 
 **Steps:**
   1. On step 2 enter customer@practicesoftwaretesting.com / wrongpass1 and click "Login"
@@ -178,7 +178,7 @@ Traceability: AC1 → 1.x; AC2 → 2.x; AC3 → 3.x; AC3a → 4.x; AC4 → 5.x; 
 
 #### 3.4. 3.4 A customer who is already logged in can proceed directly from step 2
 
-**File:** `tests/toolshop-checkout/sign-in.spec.ts`
+**File:** `products/toolshop/specs/regression/auth/sign-in.spec.ts`
 
 **Steps:**
   1. Sign in on /auth/login as customer2@practicesoftwaretesting.com / welcome01
@@ -189,11 +189,11 @@ Traceability: AC1 → 1.x; AC2 → 2.x; AC3 → 3.x; AC3a → 4.x; AC4 → 5.x; 
 
 ### 4. AC3a – Guest Checkout (Step 2)
 
-**Seed:** `tests/seed.spec.ts`
+**Seed:** `products/toolshop/seed.spec.ts`
 
 #### 4.1. 4.1 Continue as Guest tab shows its form
 
-**File:** `tests/toolshop-checkout/guest-checkout.spec.ts`
+**File:** `products/toolshop/specs/regression/guest/guest-checkout.spec.ts`
 
 **Steps:**
   1. Reach step 2 with Pliers in the cart and open the "Continue as Guest" tab
@@ -202,7 +202,7 @@ Traceability: AC1 → 1.x; AC2 → 2.x; AC3 → 3.x; AC3a → 4.x; AC4 → 5.x; 
 
 #### 4.2. 4.2 Empty guest form shows the required-field errors
 
-**File:** `tests/toolshop-checkout/guest-checkout.spec.ts`
+**File:** `products/toolshop/specs/regression/guest/guest-checkout.spec.ts`
 
 **Steps:**
   1. On the guest tab click "Continue as Guest" without filling any field
@@ -211,7 +211,7 @@ Traceability: AC1 → 1.x; AC2 → 2.x; AC3 → 3.x; AC3a → 4.x; AC4 → 5.x; 
 
 #### 4.3. 4.3 Invalid guest email shows a format error
 
-**File:** `tests/toolshop-checkout/guest-checkout.spec.ts`
+**File:** `products/toolshop/specs/regression/guest/guest-checkout.spec.ts`
 
 **Steps:**
   1. Enter "not-an-email" as guest Email address, First name Gina, Last name Guest and click "Continue as Guest"
@@ -220,7 +220,7 @@ Traceability: AC1 → 1.x; AC2 → 2.x; AC3 → 3.x; AC3a → 4.x; AC4 → 5.x; 
 
 #### 4.4. 4.4 Valid guest data continues with an empty billing address
 
-**File:** `tests/toolshop-checkout/guest-checkout.spec.ts`
+**File:** `products/toolshop/specs/regression/guest/guest-checkout.spec.ts`
 
 **Steps:**
   1. Enter a unique email guest+<timestamp>@example.com, First name Gina, Last name Guest and click "Continue as Guest"
@@ -231,7 +231,7 @@ Traceability: AC1 → 1.x; AC2 → 2.x; AC3 → 3.x; AC3a → 4.x; AC4 → 5.x; 
 
 #### 4.5. 4.5 Guest completes the order and receives an invoice number
 
-**File:** `tests/toolshop-checkout/guest-checkout.spec.ts`
+**File:** `products/toolshop/specs/regression/guest/guest-checkout.spec.ts`
 
 **Steps:**
   1. Continue as a unique guest, fill the billing address (NL, 1011AB, 1) and proceed
@@ -244,11 +244,11 @@ Traceability: AC1 → 1.x; AC2 → 2.x; AC3 → 3.x; AC3a → 4.x; AC4 → 5.x; 
 
 ### 5. AC4 – Billing Address (Step 3)
 
-**Seed:** `tests/seed.spec.ts`
+**Seed:** `products/toolshop/seed.spec.ts`
 
 #### 5.1. 5.1 Billing step shows all fields and the lookup hint
 
-**File:** `tests/toolshop-checkout/billing-address.spec.ts`
+**File:** `products/toolshop/specs/regression/billing/billing-address.spec.ts`
 
 **Steps:**
   1. Reach step 3 as a unique guest
@@ -258,7 +258,7 @@ Traceability: AC1 → 1.x; AC2 → 2.x; AC3 → 3.x; AC3a → 4.x; AC4 → 5.x; 
 
 #### 5.2. 5.2 Postcode lookup fills Street, City and State
 
-**File:** `tests/toolshop-checkout/billing-address.spec.ts`
+**File:** `products/toolshop/specs/regression/billing/billing-address.spec.ts`
 
 **Steps:**
   1. Select Country Netherlands, enter Postal code 1011AB and House number 1
@@ -267,7 +267,7 @@ Traceability: AC1 → 1.x; AC2 → 2.x; AC3 → 3.x; AC3a → 4.x; AC4 → 5.x; 
 
 #### 5.3. 5.3 Proceed is disabled while any mandatory field is empty
 
-**File:** `tests/toolshop-checkout/billing-address.spec.ts`
+**File:** `products/toolshop/specs/regression/billing/billing-address.spec.ts`
 
 **Steps:**
   1. Fill a valid address, then clear each of Postal code, House number, City and State in turn (restoring it afterwards)
@@ -276,7 +276,7 @@ Traceability: AC1 → 1.x; AC2 → 2.x; AC3 → 3.x; AC3a → 4.x; AC4 → 5.x; 
 
 #### 5.4. 5.4 [DEFECT DEF-01] Street is optional
 
-**File:** `tests/toolshop-checkout/billing-address.spec.ts`
+**File:** `products/toolshop/specs/regression/billing/billing-address.spec.ts`
 
 **Steps:**
   1. Fill a valid address and clear only Street
@@ -284,7 +284,7 @@ Traceability: AC1 → 1.x; AC2 → 2.x; AC3 → 3.x; AC3a → 4.x; AC4 → 5.x; 
 
 #### 5.5. 5.5 Valid billing address proceeds to the Payment step
 
-**File:** `tests/toolshop-checkout/billing-address.spec.ts`
+**File:** `products/toolshop/specs/regression/billing/billing-address.spec.ts`
 
 **Steps:**
   1. Fill a valid address and click "Proceed to checkout"
@@ -292,11 +292,11 @@ Traceability: AC1 → 1.x; AC2 → 2.x; AC3 → 3.x; AC3a → 4.x; AC4 → 5.x; 
 
 ### 6. AC5 – Payment Method Selection (Step 4)
 
-**Seed:** `tests/seed.spec.ts`
+**Seed:** `products/toolshop/seed.spec.ts`
 
 #### 6.1. 6.1 Confirm is disabled until a payment method is chosen and all 5 methods are offered
 
-**File:** `tests/toolshop-checkout/payment.spec.ts`
+**File:** `products/toolshop/specs/regression/payment/payment-methods.spec.ts`
 
 **Steps:**
   1. Reach step 4 as a unique guest
@@ -305,7 +305,7 @@ Traceability: AC1 → 1.x; AC2 → 2.x; AC3 → 3.x; AC3a → 4.x; AC4 → 5.x; 
 
 #### 6.2. 6.2 Each payment method shows its own fields
 
-**File:** `tests/toolshop-checkout/payment.spec.ts`
+**File:** `products/toolshop/specs/regression/payment/payment-methods.spec.ts`
 
 **Steps:**
   1. Choose each method in turn
@@ -317,7 +317,7 @@ Traceability: AC1 → 1.x; AC2 → 2.x; AC3 → 3.x; AC3a → 4.x; AC4 → 5.x; 
 
 #### 6.3. 6.3 Credit Card number in a wrong format is rejected
 
-**File:** `tests/toolshop-checkout/payment.spec.ts`
+**File:** `products/toolshop/specs/regression/payment/credit-card.spec.ts`
 
 **Steps:**
   1. Choose Credit Card and enter 1234567812345678 (no hyphens)
@@ -326,7 +326,7 @@ Traceability: AC1 → 1.x; AC2 → 2.x; AC3 → 3.x; AC3a → 4.x; AC4 → 5.x; 
 
 #### 6.4. 6.4 Credit Card expiration date validation
 
-**File:** `tests/toolshop-checkout/payment.spec.ts`
+**File:** `products/toolshop/specs/regression/payment/credit-card.spec.ts`
 
 **Steps:**
   1. Fill valid card data, then enter 13/2020 as Expiration Date
@@ -338,7 +338,7 @@ Traceability: AC1 → 1.x; AC2 → 2.x; AC3 → 3.x; AC3a → 4.x; AC4 → 5.x; 
 
 #### 6.5. 6.5 Credit Card CVV must be 3 or 4 digits
 
-**File:** `tests/toolshop-checkout/payment.spec.ts`
+**File:** `products/toolshop/specs/regression/payment/credit-card.spec.ts`
 
 **Steps:**
   1. Fill valid card data and enter CVV abc, 12 and 12345 in turn
@@ -349,7 +349,7 @@ Traceability: AC1 → 1.x; AC2 → 2.x; AC3 → 3.x; AC3a → 4.x; AC4 → 5.x; 
 
 #### 6.6. 6.6 Bank Transfer bank name validation
 
-**File:** `tests/toolshop-checkout/payment.spec.ts`
+**File:** `products/toolshop/specs/regression/payment/bank-transfer.spec.ts`
 
 **Steps:**
   1. Choose Bank Transfer, fill valid Account Name/Number and enter Bank Name empty, "Bank 123" and "Bank@#" in turn
@@ -358,7 +358,7 @@ Traceability: AC1 → 1.x; AC2 → 2.x; AC3 → 3.x; AC3a → 4.x; AC4 → 5.x; 
 
 #### 6.7. 6.7 Bank Transfer account name validation
 
-**File:** `tests/toolshop-checkout/payment.spec.ts`
+**File:** `products/toolshop/specs/regression/payment/bank-transfer.spec.ts`
 
 **Steps:**
   1. Enter Account Name empty and "Guest@#" in turn
@@ -367,7 +367,7 @@ Traceability: AC1 → 1.x; AC2 → 2.x; AC3 → 3.x; AC3a → 4.x; AC4 → 5.x; 
 
 #### 6.8. 6.8 Bank Transfer account number validation
 
-**File:** `tests/toolshop-checkout/payment.spec.ts`
+**File:** `products/toolshop/specs/regression/payment/bank-transfer.spec.ts`
 
 **Steps:**
   1. Enter Account Number empty, "abc123" and "12-34 56" in turn
@@ -376,7 +376,7 @@ Traceability: AC1 → 1.x; AC2 → 2.x; AC3 → 3.x; AC3a → 4.x; AC4 → 5.x; 
 
 #### 6.9. 6.9 Gift Card number validation and 16-character boundary
 
-**File:** `tests/toolshop-checkout/payment.spec.ts`
+**File:** `products/toolshop/specs/regression/payment/gift-card.spec.ts`
 
 **Steps:**
   1. Choose Gift Card, enter Validation Code AB12 and Gift Card Number empty, 12, 1234-5678, "ABC 123" and 15 characters in turn
@@ -387,7 +387,7 @@ Traceability: AC1 → 1.x; AC2 → 2.x; AC3 → 3.x; AC3a → 4.x; AC4 → 5.x; 
 
 #### 6.10. 6.10 [DEFECT DEF-02] Gift Card number of 25 characters shows an error
 
-**File:** `tests/toolshop-checkout/payment.spec.ts`
+**File:** `products/toolshop/specs/regression/payment/gift-card.spec.ts`
 
 **Steps:**
   1. Enter a 25-character Gift Card Number
@@ -395,7 +395,7 @@ Traceability: AC1 → 1.x; AC2 → 2.x; AC3 → 3.x; AC3a → 4.x; AC4 → 5.x; 
 
 #### 6.11. 6.11 Gift Card validation code validation and 4-character boundary
 
-**File:** `tests/toolshop-checkout/payment.spec.ts`
+**File:** `products/toolshop/specs/regression/payment/gift-card.spec.ts`
 
 **Steps:**
   1. With a valid Gift Card Number enter Validation Code empty, 12 and 12-3 in turn
@@ -406,7 +406,7 @@ Traceability: AC1 → 1.x; AC2 → 2.x; AC3 → 3.x; AC3a → 4.x; AC4 → 5.x; 
 
 #### 6.12. 6.12 [DEFECT DEF-02] Validation code of 5 characters shows an error
 
-**File:** `tests/toolshop-checkout/payment.spec.ts`
+**File:** `products/toolshop/specs/regression/payment/gift-card.spec.ts`
 
 **Steps:**
   1. Enter Validation Code 12345
@@ -414,7 +414,7 @@ Traceability: AC1 → 1.x; AC2 → 2.x; AC3 → 3.x; AC3a → 4.x; AC4 → 5.x; 
 
 #### 6.13. 6.13 Payment values are kept when switching methods
 
-**File:** `tests/toolshop-checkout/payment.spec.ts`
+**File:** `products/toolshop/specs/regression/payment/payment-methods.spec.ts`
 
 **Steps:**
   1. Fill valid Bank Transfer data, switch to Credit Card and fill valid data, then switch back to Bank Transfer
@@ -424,7 +424,7 @@ Traceability: AC1 → 1.x; AC2 → 2.x; AC3 → 3.x; AC3a → 4.x; AC4 → 5.x; 
 
 #### 6.14. 6.14 [KNOWN ISSUE 1] Confirm stays disabled on an untouched empty form
 
-**File:** `tests/toolshop-checkout/payment.spec.ts`
+**File:** `products/toolshop/specs/regression/payment/payment-methods.spec.ts`
 
 **Steps:**
   1. Choose Credit Card, Bank Transfer, Gift Card and Buy Now Pay Later in turn without touching any field
@@ -432,7 +432,7 @@ Traceability: AC1 → 1.x; AC2 → 2.x; AC3 → 3.x; AC3a → 4.x; AC4 → 5.x; 
 
 #### 6.15. 6.15 [KNOWN ISSUE 2] Buy Now Pay Later without installments shows a field validation
 
-**File:** `tests/toolshop-checkout/payment.spec.ts`
+**File:** `products/toolshop/specs/regression/payment/payment-methods.spec.ts`
 
 **Steps:**
   1. Choose Buy Now Pay Later and click "Confirm" without choosing installments
@@ -440,11 +440,11 @@ Traceability: AC1 → 1.x; AC2 → 2.x; AC3 → 3.x; AC3a → 4.x; AC4 → 5.x; 
 
 ### 7. AC6 – Order Confirmation
 
-**Seed:** `tests/seed.spec.ts`
+**Seed:** `products/toolshop/seed.spec.ts`
 
 #### 7.1. 7.1 Logged-in customer order appears in My account → Invoices
 
-**File:** `tests/toolshop-checkout/order-confirmation.spec.ts`
+**File:** `products/toolshop/specs/integration/orders/order-confirmation.spec.ts`
 
 **Steps:**
   1. Sign in on step 2 as a demo customer, fill a valid billing address, pay with Credit Card and click "Confirm"
@@ -457,7 +457,7 @@ Traceability: AC1 → 1.x; AC2 → 2.x; AC3 → 3.x; AC3a → 4.x; AC4 → 5.x; 
 
 #### 7.2. 7.2 Guest order succeeds with every payment method
 
-**File:** `tests/toolshop-checkout/order-confirmation.spec.ts`
+**File:** `products/toolshop/specs/integration/orders/order-confirmation.spec.ts`
 
 **Steps:**
   1. For each of Bank Transfer, Cash on Delivery, Credit Card, Buy Now Pay Later and Gift Card: continue as a unique guest, fill a valid address and valid payment data, click "Confirm"
