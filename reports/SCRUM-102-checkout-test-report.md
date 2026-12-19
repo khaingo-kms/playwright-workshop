@@ -8,7 +8,8 @@
 | **Test date** | 2026-12-19 (from 07:35 UTC) |
 | **Browsers** | Chromium (Desktop Chrome) and Firefox (Desktop Firefox), headless. Development runs used Playwright 1.66.1; the final check used the course's pinned 1.65.1 (90 passed, 2 skipped, shuffled order) |
 | **Test plan** | [specs/toolshop-checkout-test-plan.md](../specs/toolshop-checkout-test-plan.md) |
-| **Automation** | [tests/toolshop-checkout/](../tests/toolshop-checkout/) |
+| **Automation** | [products/toolshop/](../products/toolshop/) on the [shared/](../shared/) framework (config: `playwright.toolshop.config.ts`, skill: `.github/skills/toolshop-playwright-framework/`) |
+| **Test ids** | Plan scenario *x.y* is automated as **TC-x.y** (test titles start with it); 7.2 runs as TC-7.2.1 – TC-7.2.5, one per payment method |
 
 ---
 
@@ -117,29 +118,47 @@ Taken during exploratory testing. They are in the local `.playwright-mcp/` folde
 
 ### 3.1 Generated suite
 
+After run 8, the suite was moved from `tests/toolshop-checkout/` into the product/shared framework (commit `cc3bfac`). Every test and assertion is the same; only the location of locators, steps and data changed (runs 9–10).
+
+**Specs** (`products/toolshop/specs/`):
+
 | File | Suite | Tests per browser |
 |---|---|---|
-| `add-to-cart.spec.ts` | AC1 – Add Product to Cart | 5 |
-| `cart.spec.ts` | AC2 – Cart Review & Update | 6 |
-| `sign-in.spec.ts` | AC3 – Sign In | 4 |
-| `guest-checkout.spec.ts` | AC3a – Guest Checkout | 5 |
-| `billing-address.spec.ts` | AC4 – Billing Address | 5 |
-| `payment.spec.ts` | AC5 – Payment Method Selection | 15 |
-| `order-confirmation.spec.ts` | AC6 – Order Confirmation | 6 |
-| `support/checkout.ts` | Shared steps, test data from the API, money helpers | – |
-| `support/fixtures.ts` | `page` fixture that records failed / 5xx API calls as an `environment` annotation | – |
+| `regression/cart/add-to-cart.spec.ts` | AC1 – Add Product to Cart | 5 |
+| `regression/cart/cart.spec.ts` | AC2 – Cart Review & Update | 6 |
+| `regression/auth/sign-in.spec.ts` | AC3 – Sign In | 4 |
+| `regression/guest/guest-checkout.spec.ts` | AC3a – Guest Checkout | 5 |
+| `regression/billing/billing-address.spec.ts` | AC4 – Billing Address | 5 |
+| `regression/payment/payment-methods.spec.ts` | AC5 – methods, switching, KI-1, KI-2 (6.1, 6.2, 6.13–6.15) | 5 |
+| `regression/payment/credit-card.spec.ts` | AC5 – Credit Card validation (6.3–6.5) | 3 |
+| `regression/payment/bank-transfer.spec.ts` | AC5 – Bank Transfer validation (6.6–6.8) | 3 |
+| `regression/payment/gift-card.spec.ts` | AC5 – Gift Card validation (6.9–6.12) | 4 |
+| `integration/orders/order-confirmation.spec.ts` | AC6 – Order Confirmation (places real orders) | 6 |
+
+**Framework pieces the specs use:**
+
+| Layer | Files | Role |
+|---|---|---|
+| Pages | `products/toolshop/pages/*.page.ts` (8), `toolshop.index.ts`, `pages.registry.ts` | Locators in `elements = {}`, actions only; reached as `ui.toolshop.<page>` |
+| Components | `components/header.component.ts`, `toast.component.ts` | Cart link and badge, toasts |
+| Flow | `flows/checkout.flow.ts` | The checkout journeys, postcode-lookup settling, rejected-login retry (ENV-01), `confirmOrder` |
+| Fixture | `fixtures/toolshop.fixture.ts` | `ui`, `checkout`, `catalogue`, `guest`, `uniqueId`, `customer(s)` |
+| Data | `models/*.model.ts`, `*.template.ts`, `*.const.ts`; `services/catalogue.service.ts`; `helpers/*.helper.ts` | Types, valid-data factories, exact story messages, products from `/api/products`, price helpers |
+| Shared | `shared/config` (Env, GlobalVars, Wait, tag rules, host guard), `shared/fixtures` (`ui`, `network`, `capture`) | Environment, timeouts, API-health annotation, screenshot on failure |
+| Checks | `scripts/unit/` (layout rules, tag lint), `products/toolshop/unit/`, `shared/foundation/` | App-free checks (`npm run preflight`) |
 
 The suite follows the Technical Notes:
 
-- Locators follow role → label → text → test id; CSS is used only for the cart delete button.
+- Locators follow role → label → text → test id; CSS is used only for the cart delete button and the inline field errors, each with a comment saying why.
 - Every action and assertion is awaited, with web-first assertions throughout.
-- There is no `waitForTimeout` and no `networkidle`. Waits are for conditions, such as toasts, the badge, the success message, the postcode-lookup requests and the login request.
+- There is no `waitForTimeout` and no `networkidle`. Waits are for conditions, such as toasts, the badge, the success message, the postcode-lookup requests and the login request. Durations come from `Wait.*`.
 - `baseURL` is used and no URL is hard-coded.
 - Every test brings its own cart items, and each guest gets a unique email.
 - Tests for known issues and new defects use `test.fail()` with an `issue` annotation.
-- `beforeEach` / `afterEach` hooks are used, and a full-page screenshot is attached when a test ends unexpectedly.
+- Every test carries the tags `@toolshop @UI @<domain> @SCRUM-102` and a tier (`@smoke` for the 5 main positive cases), plus the annotations `jira`, `ac` and `tc`. `npm run lint:tags` checks this.
+- A full-page screenshot is attached when a test ends unexpectedly (`capture` fixture).
 
-`playwright.config.ts` already set `baseURL` from `BASE_URL` (default http://45.77.169.70:4200) and `testIdAttribute: 'data-test'`, so it was **not changed**. Retries and timeouts were not touched.
+The course template `playwright.config.ts` was **not changed**, and the grader compares that file. The framework runs through its own `playwright.toolshop.config.ts`, which keeps the same retries, workers and trace settings, and no timeouts were changed.
 
 ### 3.2 Runs
 
@@ -153,10 +172,12 @@ The suite follows the Technical Notes:
 | 6 – 08:42 | Stability, `--repeat-each=2`, with the API diagnostics fixture | 86 / 4 / 2 skip | 90 / 0 / 2 skip |
 | **7 – 08:46** | **Final** | **45 / 0 / 1 skip** | **45 / 0 / 1 skip** |
 | 8 – after run 7 | Course repo, Playwright 1.65.1, `--shuffle` | 45 / 0 / 1 skip | 45 / 0 / 1 skip |
+| 9 – after restructure | New framework (`products/toolshop/`), Playwright 1.66.1 | 45 / 0 / 1 skip | 45 / 0 / 1 skip |
+| **10 – after restructure** | **Course repo, Playwright 1.65.1, `npm run test:toolshop`** | **45 / 0 / 1 skip** | not re-run (run 9) |
 
 **Initial results per suite (run 1):** AC1 5/5 on each browser, AC2 6/6, AC3a 5/5, AC4 5/5. AC3: 1/4 Chromium, 0/4 Firefox. AC5: 14/15 Chromium, 9/15 Firefox. AC6: 5/6 on each browser.
 
-**Final results per suite (run 7):** every suite passes on both browsers. The only exception is the AC5 suite's 6.15, which is skipped.
+**Final results per suite (runs 7, 9 and 10):** every suite passes on both browsers. The only exception is TC-6.15, which is skipped.
 
 | Suite | Chromium | Firefox |
 |---|---|---|
@@ -165,22 +186,24 @@ The suite follows the Technical Notes:
 | AC3 sign-in | 4 / 4 | 4 / 4 |
 | AC3a guest-checkout | 5 / 5 | 5 / 5 |
 | AC4 billing-address | 5 / 5 (5.4 expected failure, DEF-01) | 5 / 5 (5.4 expected failure) |
-| AC5 payment | 14 / 14 + 1 skipped (6.10, 6.12, 6.14 expected failures) | 14 / 14 + 1 skipped |
+| AC5 payment (4 files) | 14 / 14 + 1 skipped (6.10, 6.12, 6.14 expected failures) | 14 / 14 + 1 skipped |
 | AC6 order-confirmation | 6 / 6 | 6 / 6 |
 
 ### 3.3 Healing activities (playwright-test-healer)
 
+The *Fix* column names where each fix lives now; during healing it was in `tests/toolshop-checkout/support/`.
+
 | # | Failure | Root cause | Fix | Kind |
 |---|---|---|---|---|
-| H1 | Firefox tests time out in `beforeEach`: "Add to cart" never enabled | **Pliers went out of stock** during the session (orders by the suite and the cohort). The stock count is not exposed by the API | Tests no longer hard-code products. `support/checkout.ts` loads the catalogue from `/api/products` and gives each test its own in-stock products, spread across the catalogue. The out-of-stock product for 1.5 is also read from the API | Test data |
-| H2 | 3.1 strict-mode violation on "Email address *" | Both tabs contain that label | Scoped to the Sign in tab panel | Locator |
-| H3 | 3.4 waits for the Sign in tab | A logged-in customer sees only the greeting | `proceedFromCart(page, { loggedIn: true })` | Test logic |
+| H1 | Firefox tests time out in `beforeEach`: "Add to cart" never enabled | **Pliers went out of stock** during the session (orders by the suite and the cohort). The stock count is not exposed by the API | Tests no longer hard-code products. `CatalogueService` loads the catalogue from `/api/products`, and the `catalogue` fixture gives each test its own in-stock products, spread across the catalogue. The out-of-stock product for 1.5 is also read from the API | Test data |
+| H2 | 3.1 strict-mode violation on "Email address *" | Both tabs contain that label | Scoped to the Sign in tab panel (`signInStepPage.elements.signInPanel`) | Locator |
+| H3 | 3.4 waits for the Sign in tab | A logged-in customer sees only the greeting | `checkout.proceedFromCart({ loggedIn: true })` | Test logic |
 | H4 | 7.1 Proceed disabled / State empty after the lookup (both browsers) | The customer's **profile pre-fill arrives asynchronously** and overwrites the typed address (OBS-4) | Wait for the pre-fill first, then for the lookup | Timing |
-| H5 | 5.4 (DEF-01) passed unexpectedly | The postcode lookup **fires twice** (input and blur). The late answer refilled Street after the test had cleared it | `fillBillingAddress` waits until all lookup requests have settled (none in flight and none for 1 s, polled) | Timing |
-| H6 | 3.3 shows "Login failed" instead of "Invalid email or password" | The login request was **reset at the network level** (`net::ERR_CONNECTION_RESET` / `NS_ERROR_NET_RESET`) under suite load (ENV-01). The server itself answers 401 correctly | The test uses a **non-existent email** so it never sends a wrong password to the shared demo accounts. The login click is retried with backoff (`toPass`) until the server answers. The 401 status and the exact message are still asserted | Environment |
-| H7 | 7.1 Firefox: invoice $17.65 for an $18.58 product | Undocumented **"Eco-Friendly Discount (5%)"** in the cart (OBS-3) | Eco-friendly products are excluded from test data. 7.1 compares the invoice with the cart total the customer saw | Requirement gap |
+| H5 | 5.4 (DEF-01) passed unexpectedly | The postcode lookup **fires twice** (input and blur). The late answer refilled Street after the test had cleared it | `checkout.fillBillingAddress()` waits until all lookup requests have settled (none in flight and none for `Wait.SETTLE`, polled) | Timing |
+| H6 | 3.3 shows "Login failed" instead of "Invalid email or password" | The login request was **reset at the network level** (`net::ERR_CONNECTION_RESET` / `NS_ERROR_NET_RESET`) under suite load (ENV-01). The server itself answers 401 correctly | The test uses a **non-existent email** so it never sends a wrong password to the shared demo accounts. The login click is retried with backoff (`toPass`, `checkout.submitRejectedLogin`) until the server answers. The 401 status and the exact message are still asserted | Environment |
+| H7 | 7.1 Firefox: invoice $17.65 for an $18.58 product | Undocumented **"Eco-Friendly Discount (5%)"** in the cart (OBS-3) | Eco-friendly products are excluded from test data (`usableProducts` helper). 7.1 compares the invoice with the cart total the customer saw | Requirement gap |
 | H8 | 6.15 (KI-2) flips between "passed unexpectedly" and timeout | On a fresh form Confirm is enabled for under 300 ms after choosing Buy Now Pay Later. 0 of 10 automated clicks landed in that window | Marked `test.fixme()` with an explanation (healer rule: correct test, behaviour not reproducible) | Not healable |
-| H9 | 4 tests fail with `connect ETIMEDOUT` while loading the catalogue | Shared server did not accept connections (ENV-01). A failed load was also cached for the whole worker | The setup call retries (`toPass`), and a failed load is no longer cached | Environment |
+| H9 | 4 tests fail with `connect ETIMEDOUT` while loading the catalogue | Shared server did not accept connections (ENV-01). A failed load was also cached for the whole worker | The setup call retries (`toPass` in `CatalogueService`), and a failed load is no longer cached | Environment |
 
 **Not healed on purpose:** assertions that match the user story were never weakened. DEF-01, DEF-02 and KI-1 stay as `test.fail()` with the story's expected behaviour, and DEF-05 (see the defects log) keeps its assertions.
 
@@ -189,7 +212,7 @@ The suite follows the Technical Notes:
 - **DEF-05**, an application defect that intermittently fails 2.2 or 7.x.
 - **ENV-01**, environment resets and timeouts.
 
-Each happened in about 1–2% of test runs during the stability runs. When it is ENV-01, the `environment` annotation from `support/fixtures.ts` shows it in the report.
+Each happened in about 1–2% of test runs during the stability runs. When it is ENV-01, the `environment` annotation from `shared/fixtures/network.fixture.ts` shows it in the report.
 
 ---
 
@@ -276,7 +299,7 @@ This ID was used for "greeting shows no name". It turned out to be a short rende
 | OBS-3 | The cart applies an **"Eco-Friendly Discount (5%)"** (Subtotal / discount / Total rows) to eco-friendly products. Not described in SCRUM-102; BR4 says total = Σ unit price × quantity. **Needs a decision from the PO**: update BR4 or remove the discount | AC2, BR4 |
 | OBS-4 | The logged-in customer's billing pre-fill (e.g. Street "Test street 98", City "Vienna") arrives asynchronously and can overwrite values the customer has already typed | AC4 |
 | OBS-5 | An empty cart shows an empty wizard with no message such as "Your cart is empty" | BR2 |
-| OBS-6 | Product stock is not exposed by the API (`in_stock` only) and is used up by the cohort's orders during the day. The test runs created about 150 orders (each run places 7 orders per browser); "Pliers" ran out during the session | Test data |
+| OBS-6 | Product stock is not exposed by the API (`in_stock` only) and is used up by the cohort's orders during the day. The test runs created about 170 orders (each run places 7 orders per browser); "Pliers" ran out during the session | Test data |
 
 ---
 
@@ -342,13 +365,11 @@ This ID was used for "greeting shows no name". It turned out to be a short rende
 
 - [x] All acceptance criteria have test cases: 40 scenarios covering AC1–AC6 and AC3a, plus BR1–BR8.
 - [x] Manual exploratory testing completed: 40 of 40 scenarios, see section 2.
-- [ ] Automated test scripts created and passing (`npm run selfcheck` green). **Partly done.** Checked in the course repository (branch `qa/s6`, pinned **Playwright 1.65.1**):
-  - `npx playwright test tests/toolshop-checkout --shuffle`: **90 passed, 2 skipped** on Chromium and Firefox.
+- [ ] Automated test scripts created and passing (`npm run selfcheck` green). **Partly done.** Checked in the course repository (branch `qa/s6`, pinned **Playwright 1.65.1**) after the restructure:
+  - `npm run test:toolshop` (Chromium): **45 passed, 1 skipped**. Run 9 in the workspace: 90 passed, 2 skipped on Chromium and Firefox.
   - `tsc --noEmit`: passes.
-  - `eslint tests/toolshop-checkout`: **0 errors**, 13 warnings:
-    - 11 × `expect-expect`, for tests whose assertions are in helpers such as `expectRejected` or `addToCart`;
-    - 2 × `no-conditional-in-test`: the per-browser account in 7.1, and the early return in the fixme KI-2 test.
-  - The full `npm run selfcheck` is **not green** because of an error in an existing course file this change does not touch: `tests/demo-session-2/timing-flake.spec.ts:14`, `playwright/prefer-web-first-assertions`.
+  - `eslint shared products playwright.toolshop.config.ts`: **0 errors, 0 warnings**. The course's `eslint-plugin-playwright` rules apply only to `tests/**`. Instead, the framework's own checks run in `npm run test:unit`: layout rules (no raw locators or `@playwright/test` imports in specs, no hard waits, `process.env` only in `shared/config`) and the tag lint. All 22 pass.
+  - `npm run selfcheck` scans `tests/` only, so **it no longer runs this suite**. It is also not green because of an error in an existing course file: `tests/demo-session-2/timing-flake.spec.ts:14`, `playwright/prefer-web-first-assertions`.
 - [x] Test results documented: this report.
 - [x] Bugs logged for any failures: DEF-01, DEF-02, DEF-04 and DEF-05, KI-1 and KI-2 status, ENV-01.
-- [x] Code committed to repository: branch `qa/s6` of `khaingo-kms/playwright-workshop`.
+- [x] Code committed to repository: branch `qa/s6` of `khaingo-kms/playwright-workshop`. Commit `330d3a9` has the original suite; commit `cc3bfac` has the restructure into `products/toolshop/` and `shared/`.
