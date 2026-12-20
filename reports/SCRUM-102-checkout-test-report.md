@@ -144,7 +144,7 @@ After run 8, the suite was moved from `tests/toolshop-checkout/` into the produc
 | Flow | `flows/checkout.flow.ts` | The checkout journeys, postcode-lookup settling, rejected-login retry (ENV-01), `confirmOrder` |
 | Fixture | `fixtures/toolshop.fixture.ts` | `ui`, `checkout`, `catalogue`, `guest`, `uniqueId`, `customer(s)` |
 | Data | `models/*.model.ts`, `*.template.ts`, `*.const.ts`; `services/catalogue.service.ts`; `helpers/*.helper.ts` | Types, valid-data factories, exact story messages, products from `/api/products`, price helpers |
-| Shared | `shared/config` (Env, GlobalVars, Wait, tag rules, host guard), `shared/fixtures` (`ui`, `network`, `capture`) | Environment, timeouts, API-health annotation, screenshot on failure |
+| Shared | `shared/config` (Env, GlobalVars, Wait, tag rules), `shared/fixtures` (`ui`, `network`, `capture`) | Environment, timeouts, API-health annotation, screenshot on failure |
 | Checks | `scripts/unit/` (layout rules, tag lint), `products/toolshop/unit/`, `shared/foundation/` | App-free checks (`npm run preflight`) |
 
 The suite follows the Technical Notes:

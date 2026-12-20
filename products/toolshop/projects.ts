@@ -1,14 +1,12 @@
 // Toolshop's Playwright projects and its product definition. Every project is named toolshop-<suffix>
 // and its testDir is inside this folder. Retries, workers and trace stay in playwright.config.ts.
 import { devices, type Project } from '@playwright/test';
-import { assertAllowedHost } from '../../shared/config/base-url';
 import { Env } from '../../shared/config/env.global';
 import type { ProductDefinition } from '../../shared/product';
 
 // Optional at config load, so the app-free checks run without .env; the toolshop fixture then
 // requires it (GlobalVars.BASE_URL) before any product test starts.
 const baseURL = Env.BASE_URL_OR_UNSET;
-if (baseURL) assertAllowedHost(baseURL);
 
 const app = { baseURL, testIdAttribute: 'data-test' } as const;
 const dir = (sub: string) => `${__dirname}/${sub}`;

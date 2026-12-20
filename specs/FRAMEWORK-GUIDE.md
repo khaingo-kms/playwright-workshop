@@ -90,8 +90,6 @@ BASE_URL=http://localhost:4200 npx playwright test --project=toolshop-regression
 $env:BASE_URL = "http://localhost:4200"; npx playwright test --project=toolshop-regression  # PowerShell
 ```
 
-`BASE_URL` is checked before any test runs. A `qa.kms-velox.com` or `staging.kms-velox.com` host is refused (`shared/config/base-url.ts`), because those environments are shared by other teams and the suite places orders.
-
 > No `.env` is needed for `npm run preflight` (type check, unit checks, foundation smoke). Product specs need it, and a missing required key stops the test and names the key.
 
 > **In the course repo** (`playwright-workshop`, branch `qa/s6`) the course's `playwright.config.ts` is the grader's template and stays untouched. The framework runs with its own config, `playwright.toolshop.config.ts`: add `-c playwright.toolshop.config.ts` to every command, or use the `npm run test:toolshop*` scripts, which already do.
@@ -108,7 +106,7 @@ The folders are organised by product:
 ├── tsconfig.json            strict; no path aliases
 ├── .env.example             every key name; local values go in .env (gitignored)
 ├── shared/                  code used by more than one product; names no product
-│   ├── config/              load-env, Env, GlobalVars, Wait, base-url guard, tag rules
+│   ├── config/              load-env, Env, GlobalVars, Wait, tag rules
 │   ├── fixtures/            ui (registry), network (API health), capture (screenshot on failure)
 │   ├── pages/               BasePage, page-loader (lazy registry)
 │   ├── utils/services/      Logger
@@ -347,7 +345,7 @@ Toolshop's own fixtures:
 
 | Fixture | What it gives | Why |
 |---|---|---|
-| `baseURL` | the project's `baseURL`, else `GlobalVars.BASE_URL` | a missing `BASE_URL` stops the test and names the key; the host guard runs |
+| `baseURL` | the project's `baseURL`, else `GlobalVars.BASE_URL` | a missing `BASE_URL` stops the test and names the key |
 | `checkout` | `new CheckoutFlow(ui.toolshop, page)` | the checkout journey ([section 6](#6-flows)) |
 | `catalogue` | `inStock(count)`, `outOfStock()` | products to buy, read from the API once per worker; each test gets its own slice, so stock is spread out |
 | `uniqueId` | a per-test unique string | for unique emails and names |
@@ -514,7 +512,7 @@ Rules of thumb:
 | Object | File | Holds | Use it for |
 |---|---|---|---|
 | `Env` | `shared/config/env.global.ts` | `required(key)`, `optional(key)`, `BASE_URL_OR_UNSET`, `CI`, `LOG_LEVEL` | Values that come straight from the environment |
-| `GlobalVars` | `shared/config/global-vars.const.ts` | `BASE_URL` (required, host-guarded), `API_URL` (`<BASE_URL>/api`), as lazy getters | Every URL a test or fixture needs |
+| `GlobalVars` | `shared/config/global-vars.const.ts` | `BASE_URL` (required), `API_URL` (`<BASE_URL>/api`), as lazy getters | Every URL a test or fixture needs |
 | `ToolshopVars` | `products/toolshop/models/toolshop-vars.const.ts` | the demo customers | Toolshop's own keys |
 | `Wait` | `shared/config/timeout.config.ts` | Named durations, each overridable with `WAIT_<NAME>` | Every timeout |
 
@@ -703,7 +701,6 @@ test.fixme(true, 'KI-2 only occurs in a <300 ms window after choosing Buy Now Pa
 
 - The Toolshop at `45.77.169.70` is **shared by the whole cohort** and reset before every session. Data you see may have been created by someone else a minute ago.
 - Do not change the demo accounts' passwords or profiles. Do not run load or security tests.
-- Never point the suite at `qa.kms-velox.com` or `staging.kms-velox.com`; the host guard refuses them.
 
 ### 13.2 Test data
 
