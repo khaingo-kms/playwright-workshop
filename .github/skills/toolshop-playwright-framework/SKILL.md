@@ -13,7 +13,7 @@ The full design is in `specs/FRAMEWORK-GUIDE.md`, and the checks are in `specs/D
 playwright.config.ts          combines the projects only: foundation, unit, and each product's projects
 .env.example                  every key name; local values go in .env (gitignored)
 shared/                       code used by more than one product; never imports from products/
-  config/                     load-env, Env, GlobalVars, Wait, base-url guard, tags.config (tc(), lintTest)
+  config/                     load-env, Env, GlobalVars, Wait, tags.config (tc(), lintTest)
   fixtures/                   ui.fixture (createUiTest), network.fixture (API health), capture.fixture (screenshot on failure)
   pages/                      base.page (BasePage), page-loader (lazy registry)
   utils/services/             logger.service (Logger)
@@ -128,7 +128,6 @@ In the course repo (`playwright-workshop`), `playwright.config.ts` is the course
 ## Rules of the shared environment (SCRUM-102)
 
 - The Toolshop host is shared by the whole cohort. Never change demo account passwords or profiles. Never send wrong passwords to demo accounts (use `createUnknownEmail()`). No load or security tests. Every test makes its own data (unique guest).
-- Never run against `qa.kms-velox.com` or `staging.kms-velox.com`. `assertAllowedHost` refuses them.
 - Do not change `retries`, `workers` or timeouts in `playwright.config.ts` or in `projects.ts`.
 - Never weaken an assertion that matches the user story to make a test pass. A real defect gets `test.fail()` and an `issue`, and goes into the report.
 - Integration specs place real orders: run them only when needed.

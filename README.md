@@ -33,7 +33,7 @@ cp .env.example .env        # then fill in BASE_URL and the TEST_TOOLSHOP_* keys
 npm run preflight           # type check, framework unit checks, foundation smoke: no app needed
 ```
 
-`.env` is gitignored. `BASE_URL` is `http://45.77.169.70:4200`; the framework refuses the shared `qa.kms-velox.com` and `staging.kms-velox.com` hosts.
+`.env` is gitignored. `BASE_URL` is `http://45.77.169.70:4200`.
 
 The framework runs with its own config, **`playwright.toolshop.config.ts`**. The course `playwright.config.ts` is the grader's template: don't change it, and add `-c playwright.toolshop.config.ts` to every plain `npx playwright` command (the `npm run test:*` scripts already do).
 

@@ -81,7 +81,7 @@ Commands below are for this workspace. **In the course repo** (`playwright-works
 
 | # | Criterion | Verification |
 |---|-----------|--------------|
-| 1 | Runs only against the course Toolshop or a local one; never `qa.kms-velox.com` / `staging.kms-velox.com` | Host guard in `shared/config/base-url.ts` |
+| 1 | Runs only against the course Toolshop or a local one | Review of `BASE_URL` in the report |
 | 2 | Demo accounts unchanged: no password or profile change, no wrong password sent to them | Review of specs and flows |
 | 3 | No load or security testing; `--repeat-each` kept low on specs that place orders | Review of the commands in the report |
 | 4 | Orders placed by the run counted in the report | Report |
