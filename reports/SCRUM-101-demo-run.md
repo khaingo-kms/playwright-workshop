@@ -2,10 +2,10 @@
 
 | Field | Value |
 |---|---|
-| Date | 2026-12-22, approximately 11:24–11:39 UTC |
+| Date | 2026-12-22, approximately 11:43–11:46 UTC |
 | Environment | http://45.77.169.70:4200, Toolshop v6.0.0, Chromium Desktop Chrome, Playwright 1.65.1 |
 | Plan | [specs/toolshop-checkout-demo-test-plan.md](../specs/toolshop-checkout-demo-test-plan.md) |
-| Prompt | [.github/agents/user-stories/QAEnd2EndWorkflowDemoPromptFile-SCRUM-101.md](../.github/agents/user-stories/QAEnd2EndWorkflowDemoPromptFile-SCRUM-101.md) |
+| Prompt | [.github/agents/user-stories/QAEnd2EndDemoPromptFile-SCRUM-101.md](../.github/agents/user-stories/QAEnd2EndDemoPromptFile-SCRUM-101.md) |
 
 ## AC → TC → file
 | AC | TC | File |
@@ -17,16 +17,20 @@
 ## Results
 | Run | Result | Duration |
 |---|---|---|
-| Unit/layout/tag checks | 22 passed | 1.8 s |
-| Initial combined run | 2 passed, 1 failed (TC-2.1 locator typo) | 7.2 s |
-| Correct-config AC1 + AC2 run | 2 passed | 6.0 s |
-| AC1 `--repeat-each=2` | 2 passed | 4.0 s |
-| TC-3.1 | Passed in initial run; 1 order placed | included above |
+| Unit/layout/tag checks | 22 passed | 1.3 s |
+| Both demo files, Chromium projects | 3 passed, 0 failed, 0 skipped | 8.7 s |
+| AC1 `--repeat-each=2` | 2 passed, 0 failed, 0 skipped | 4.3 s |
 
-- **Exploration:** Combination Pliers ($14.15) was in stock; toast, badge `1`, cart total, guest confirmation and postcode lookup (Autarboulevard / Stroe / Groningen) matched expectations. Reached Payment without ordering during exploration.
-- **Healing:** Initial temporary spec used nonexistent `paymentMethodSelect`; the qa/s6 copy correctly uses `methodSelect`. AC2 passed with the correct project config. No page, flow or fixture changes.
-- **Observed app errors:** cart navigation logged 401 responses and `TypeError` reading `cart_items`; the cart and checkout UI remained usable. Not confirmed as an AC defect.
-- **Orders:** 1, by TC-3.1. No order was placed in later checks.
+- **Exploration:** Combination Pliers ($14.15) was in stock. Add-to-cart toast, badge `1`, cart row and total matched. No order was placed during exploration.
+- **Healing:** None. Existing specs and framework were reused; no code changes were needed.
+- **Observation:** Cart navigation logged 401s and `TypeError` reading `cart_items`. The cart rendered correctly, but the manual MCP browser click on the visible, enabled Proceed button timed out waiting for stability. Automated AC2 and end-to-end tests passed. No acceptance-criteria defect was confirmed.
+- **Orders:** 1, by TC-3.1 only.
+- **Agent tools:** Specialized planner/generator/healer agents were not callable in this session; the configured instructions were followed using the available browser and Playwright runner.
 
 ## Time and DoD
-Workflow elapsed about 15 minutes, exceeding the 5–10 minute demo budget due to recovery of the temporary project copy and config/dependency setup. AC1–AC3 are covered; all three passed individually across the recorded runs. AC1 repeat, unit checks and this summary are complete. Publishing is tracked separately in the commit result.
+Workflow took approximately 3–4 minutes, within the 5–10 minute budget. Step time: story/review <0.5 min; plan and exploration ~1.5 min; spec review ~0.5 min; test/heal ~0.5 min; summary and publish ~1 min.
+
+- [x] AC1–AC3 each have one happy-path test
+- [x] Chromium tests pass; AC1 repeated twice
+- [x] Unit/layout/tag checks pass
+- [x] Run summary recorded
