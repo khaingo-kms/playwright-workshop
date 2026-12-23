@@ -1,36 +1,45 @@
-# Demo Run – SCRUM-101 Toolshop Checkout (happy path)
+# SCRUM-101 Demo – Run Summary
 
-| Field | Value |
-|---|---|
-| Date | 2026-12-22, approximately 11:43–11:46 UTC |
-| Environment | http://45.77.169.70:4200, Toolshop v6.0.0, Chromium Desktop Chrome, Playwright 1.65.1 |
-| Plan | [specs/toolshop-checkout-demo-test-plan.md](../specs/toolshop-checkout-demo-test-plan.md) |
-| Prompt | [.github/agents/user-stories/QAEnd2EndDemoPromptFile-SCRUM-101.md](../.github/agents/user-stories/QAEnd2EndDemoPromptFile-SCRUM-101.md) |
+- **Date:** 2026-12-23
+- **Environment:** http://45.77.169.70:4200 (shared Toolshop), Chromium (`toolshop-regression`, `toolshop-integration`), Playwright 1.66.1
+- **Workflow:** run without the planner, generator and healer agents. The `playwright-test` MCP server was not loaded in the session, so the pages were explored with the Playwright browser MCP and the tests were run from the terminal.
 
-## AC → TC → file
-| AC | TC | File |
-|---|---|---|
-| AC1 Add to cart | TC-1.1 | `products/toolshop/specs/regression/cart/add-to-cart-demo.spec.ts` |
-| AC2 Guest checkout and billing address | TC-2.1 | `products/toolshop/specs/integration/orders/guest-checkout-demo.spec.ts` |
-| AC3 Cash on Delivery and invoice | TC-3.1 | same file; only order test |
+## AC → TC → File
+
+| AC | TC | File | Order |
+|---|---|---|---|
+| AC1 | TC-1.1 | `products/toolshop/specs/regression/cart/add-to-cart-demo.spec.ts` | no |
+| AC2 | TC-2.1 | `products/toolshop/specs/integration/orders/guest-checkout-demo.spec.ts` | no |
+| AC3 | TC-3.1 | `products/toolshop/specs/integration/orders/guest-checkout-demo.spec.ts` | yes (1 order) |
 
 ## Results
-| Run | Result | Duration |
-|---|---|---|
-| Unit/layout/tag checks | 22 passed | 1.3 s |
-| Both demo files, Chromium projects | 3 passed, 0 failed, 0 skipped | 8.7 s |
-| AC1 `--repeat-each=2` | 2 passed, 0 failed, 0 skipped | 4.3 s |
 
-- **Exploration:** Combination Pliers ($14.15) was in stock. Add-to-cart toast, badge `1`, cart row and total matched. No order was placed during exploration.
-- **Healing:** None. Existing specs and framework were reused; no code changes were needed.
-- **Observation:** Cart navigation logged 401s and `TypeError` reading `cart_items`. The cart rendered correctly, but the manual MCP browser click on the visible, enabled Proceed button timed out waiting for stability. Automated AC2 and end-to-end tests passed. No acceptance-criteria defect was confirmed.
-- **Orders:** 1, by TC-3.1 only.
-- **Agent tools:** Specialized planner/generator/healer agents were not callable in this session; the configured instructions were followed using the available browser and Playwright runner.
+| Run | Passed | Failed | Skipped | Duration |
+|---|---|---|---|---|
+| `--project=unit` (layout rules, tag lint) | 22 | 0 | 0 | 1.2 s |
+| Both demo files, Chromium | 3 | 0 | 0 | 8.4 s |
+| AC1 file, `--repeat-each=2` | 2 | 0 | 0 | 5.3 s |
 
-## Time and DoD
-Workflow took approximately 3–4 minutes, within the 5–10 minute budget. Step time: story/review <0.5 min; plan and exploration ~1.5 min; spec review ~0.5 min; test/heal ~0.5 min; summary and publish ~1 min.
+- **Healing:** none. All tests passed on the first run.
+- **Defects:** none. Exploration and the tests matched the story.
+- **Note:** the Country option for NL is labelled "Netherlands (the)". The framework selects it by value `NL`.
+- **Orders placed:** 1 (TC-3.1). Exploring the pages stopped before "Confirm".
 
-- [x] AC1–AC3 each have one happy-path test
-- [x] Chromium tests pass; AC1 repeated twice
-- [x] Unit/layout/tag checks pass
-- [x] Run summary recorded
+## Time per Step (budget 5–10 min)
+
+| Step | Approx. time |
+|---|---|
+| 1. Read the story | < 1 min |
+| 2. Plan with exploration | ~3 min |
+| 3. Generate and run the unit checks | ~2 min |
+| 4. Run (no heal needed) | ~1 min |
+| 5. Run summary | < 1 min |
+
+The times are approximate and were not measured with a timer.
+
+## Definition of Done (from the story)
+
+- [x] AC1–AC3 each have one happy-path test case
+- [x] Automated tests pass on Chromium (`--repeat-each=2` green for AC1. The order test runs once to keep to 1 order per run.)
+- [x] `npm run test:unit` (layout rules and tag lint) stays green
+- [x] Short run summary (passed/failed, duration) recorded

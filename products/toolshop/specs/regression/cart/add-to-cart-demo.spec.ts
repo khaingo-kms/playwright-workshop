@@ -1,37 +1,33 @@
-// spec: specs/toolshop-checkout-demo-test-plan.md (SCRUM-101 AC1 – demo, happy path)
-// seed: products/toolshop/seed.spec.ts
+// SCRUM-101 demo (happy path) – AC1: add an in-stock product to the cart.
+// Plan: specs/toolshop-checkout-demo-test-plan.md, scenario 1.1. Places no order.
 import { tc } from '../../../../../shared/config/tags.config';
 import { test, expect } from '../../../fixtures/toolshop.fixture';
-import { money } from '../../../helpers/price.helper';
+import { lineTotal, money } from '../../../helpers/price.helper';
 import { MESSAGES } from '../../../models/checkout-messages.const';
 
-test.describe(
-  'SCRUM-101 AC1 – Add Product to Cart (demo)',
-  {
-    tag: ['@toolshop', '@UI', '@cart', '@SCRUM-101'],
-    annotation: [
-      { type: 'jira', description: 'SCRUM-101' },
-      { type: 'ac', description: 'AC1' },
-    ],
-  },
-  () => {
-    test('TC-1.1: Guest adds an in-stock product and sees it in the cart', tc('TC-1.1', { tier: '@smoke' }), async ({ ui, checkout, catalogue }) => {
-      // Arrange
-      // 1. Open the detail page of an in-stock product
-      const [product] = await catalogue.inStock();
-      await checkout.openProduct(product);
+test.describe('AC1 – Add Product to Cart (SCRUM-101 demo)', {
+  tag: ['@toolshop', '@UI', '@cart', '@SCRUM-101'],
+  annotation: [{ type: 'jira', description: 'SCRUM-101' }, { type: 'ac', description: 'AC1, BR2' }],
+}, () => {
+  test('TC-1.1: Adding an in-stock product shows the toast, badge 1 and the product in the cart', tc('TC-1.1', { tier: '@smoke' }), async ({ ui, checkout, catalogue }) => {
+    // Arrange
+    const [product] = await catalogue.inStock();
+    await checkout.openProduct(product);
 
-      // Act
-      // 2. Click "Add to cart" with quantity 1
-      await ui.toolshop.productPage.addToCart();
+    // Act
+    await ui.toolshop.productPage.addToCart();
 
-      // Assert
-      await checkout.expectToast(MESSAGES.added);
-      await checkout.expectCartBadge('1');
-      // 3. Open the cart from the navbar
-      await checkout.openCart();
-      await expect(ui.toolshop.cartPage.elements.productRow(product.name)).toBeVisible();
-      await expect(ui.toolshop.cartPage.elements.cartTotalText()).toHaveText(money(product.price));
-    });
-  },
-);
+    // Assert
+    await checkout.expectToast(MESSAGES.added);
+    await checkout.expectCartBadge('1');
+
+    // Act
+    await checkout.openCart();
+
+    // Assert
+    const cart = ui.toolshop.cartPage.elements;
+    await expect(cart.productRow(product.name)).toBeVisible();
+    await expect(cart.rowQuantityInput(product.name)).toHaveValue('1');
+    await expect(cart.cartTotalText()).toHaveText(money(lineTotal(product.price, 1)));
+  });
+});
